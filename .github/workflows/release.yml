@@ -1,8 +1,8 @@
-name: Publish NixOS T2 v0.1.0
+name: Publish NixOS T2 installer
 
 on:
   push:
-    tags: [v0.1.0]
+    tags: ['v*']
 
 jobs:
   release:

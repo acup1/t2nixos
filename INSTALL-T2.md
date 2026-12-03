@@ -25,3 +25,27 @@ diskutil eject /dev/diskN
    В личном ISO, собранном с `WITH_APPLE_FIRMWARE=1`, сразу откройте `nmtui`.
 4. Запустите мастер командой `sudo /iso/nixos-installer`. Выберите UEFI, диск, имя пользователя и настройки сети. Для Wi-Fi в установленной системе включите NetworkManager. На шаге **Review changes** сформируйте план и проверьте устройства и отметки форматирования перед **Apply installation plan**. [Режимы разметки](https://github.com/acup1/nixos-installer/blob/v0.5.7/README.md#установка-на-отдельный-диск-или-раздел)
 5. Задайте пароль, дождитесь сообщения об успешной установке и перезагрузитесь без флешки. При необходимости снова удерживайте `⌥` и выберите запись NixOS. Установщик подключит `/etc/nixos/apple-t2.nix` и перенесёт полученную прошивку в `/etc/nixos/firmware/brcm`.
+
+## Как продолжить установку после ошибки патча i915
+
+Если в v0.1.0 сборка остановилась на `2008-i915-4-lane-quirk-for-mbp15-1.patch`, продолжите установку с той же флешки. Подключите интернет. Если мастер размонтировал разделы, подключите существующий раздел NixOS к `/mnt`, а его EFI-раздел к `/mnt/boot`. Посмотрите имена разделов через `lsblk -f` и используйте разделы из плана установки. Форматирование для этого шага не требуется.
+
+Скачайте модуль из v0.1.1 и замените файл в уже созданной конфигурации.
+
+```sh
+curl -fL https://raw.githubusercontent.com/acup1/t2nixos/v0.1.1/apple-t2/nixos.nix -o /tmp/apple-t2.nix &&
+  sudo cp /tmp/apple-t2.nix /mnt/etc/nixos/apple-t2.nix
+```
+
+В следующей команде замените `ИМЯ_ХОСТА` на имя из строки `networking.hostName` в `/mnt/etc/nixos/configuration.nix`.
+
+```sh
+sudo nixos-install --root /mnt --flake 'path:/mnt/etc/nixos#ИМЯ_ХОСТА' \
+  --impure --no-root-passwd --no-channel-copy --no-update-lock-file
+```
+
+После успешной установки задайте пароль своей учётной записи в установленной системе и перезагрузитесь.
+
+```sh
+sudo nixos-enter --root /mnt -c '/nix/var/nix/profiles/system/sw/bin/passwd ИМЯ_ПОЛЬЗОВАТЕЛЯ'
+```

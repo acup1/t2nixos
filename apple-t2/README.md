@@ -11,11 +11,11 @@
 Если этот импорт уже есть в `hardware-configuration.nix`, дополнительный импорт из
 каталога не нужен.
 
-Модуль рассчитан на Intel Mac с чипом Apple T2. Он использует ревизию
-`nixos-hardware` из ISO t2linux v6.18.35 и ветку ядра Linux 6.18 с патчами T2.
-Драйвер `apple-bce` загружается в initrd для встроенной клавиатуры. Патчи ядра
-добавляют поддержку трекпада, а профили t2-better-audio подключаются через PipeWire.
-Touch Bar на моделях с ним обслуживает tiny-dfr. [Модуль nixos-hardware](https://github.com/NixOS/nixos-hardware/blob/875776f0252fcb8618bb948640a0d1f7a5b362be/apple/t2/default.nix)
+Модуль рассчитан на Intel Mac с чипом Apple T2. По умолчанию он использует
+Linux 6.18.55 с набором патчей T2 для этой версии. Драйвер `t2bce-vhci`
+загружается в initrd для встроенной клавиатуры. Патчи ядра добавляют поддержку
+трекпада, а профили ALSA для T2 используются через PipeWire. Touch Bar на
+моделях с ним обслуживает tiny-dfr. [Модуль nixos-hardware](https://github.com/NixOS/nixos-hardware/blob/97a30ee0974b815496bec7b136af6b945bd65aef/apple/t2/default.nix)
 
 ## Wi-Fi и Bluetooth
 

@@ -4,10 +4,10 @@
   pkgs,
   ...
 }: let
-  # Match the nixos-hardware revision and source hash of t2linux/nixos-t2-iso v6.18.35.
+  # Use the upstream kernel manifest that pins the Linux source and matching T2 patches.
   nixosHardware = builtins.fetchTarball {
-    url = "https://github.com/NixOS/nixos-hardware/archive/875776f0252fcb8618bb948640a0d1f7a5b362be.tar.gz";
-    sha256 = "sha256-/EtnQBcKbsaCAGQ5VRcplrHRkR4ryqyLMpBfkVuG9Xw=";
+    url = "https://github.com/NixOS/nixos-hardware/archive/97a30ee0974b815496bec7b136af6b945bd65aef.tar.gz";
+    sha256 = "sha256-0mlYwyAv7lUDD6HBgPMqBXjMcIfIZBsLryNnkspeIGs=";
   };
   bundledFirmware = ./firmware/brcm;
   cfg = config.hardware.apple-t2;
