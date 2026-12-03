@@ -1,0 +1,46 @@
+name: Publish NixOS T2 v0.1.0
+
+on:
+  push:
+    tags: [v0.1.0]
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch tagged sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/t2nixos-source" "$RUNNER_TEMP/t2nixos-release"
+          curl --fail --location --retry 3 "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" |
+            tar -xz --strip-components=1 -C "$RUNNER_TEMP/t2nixos-source"
+
+      - name: Build and verify the public ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xorriso >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xorriso
+          fi
+          cd "$RUNNER_TEMP/t2nixos-release"
+          image=nixos-t2-iso-minimal-installer.iso
+          WITH_APPLE_FIRMWARE=0 "$RUNNER_TEMP/t2nixos-source/build.sh" "$PWD/$image"
+          sha256sum "$image" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          xorriso -indev "$image" -report_el_torito plain -report_system_area plain
+
+      - name: Publish ISO and SHA-256 checksum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/t2nixos-release"
+          gh release create "$GITHUB_REF_NAME" nixos-t2-iso-minimal-installer.iso SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "NixOS T2 Installer $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/t2nixos-source/release-notes/$GITHUB_REF_NAME.md"
