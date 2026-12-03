@@ -1,0 +1,5 @@
+*.iso
+*.iso.part
+SHA256SUMS
+/result
+/result-*

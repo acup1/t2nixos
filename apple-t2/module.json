@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "title": "Apple T2",
+  "description": "Ядро, драйверы и прошивка Wi-Fi и Bluetooth для Intel Mac с T2.",
+  "layers": {
+    "nixos": ["linux"]
+  },
+  "systems": ["x86_64-linux"],
+  "options": [
+    {
+      "layer": "nixos",
+      "path": ["hardware", "apple", "touchBar", "enable"],
+      "title": "Touch Bar",
+      "description": "Включает tiny-dfr на моделях с Touch Bar.",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "layer": "nixos",
+      "path": ["hardware", "apple-t2", "firmware", "enable"],
+      "title": "Загрузить прошивку Wi-Fi и Bluetooth из Apple Recovery",
+      "description": "Выбирает извлечение из образа Apple Recovery вместо локальной или закреплённой прошивки.",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

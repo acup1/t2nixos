@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+system_bin=/run/current-system/sw/bin
+payload=/iso/t2-installer
+PATH="$payload/bin:$system_bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export PATH
+
+case "${1:-}" in
+  --version|--help) exec "$payload/nixos-installer" "$@" ;;
+esac
+
+if [ "$(id -u)" != 0 ]; then
+  exec /run/wrappers/bin/sudo -- /iso/nixos-installer "$@"
+fi
+
+# Use the tools on the live ISO and keep the T2 configuration hook on PATH.
+for tool in nix nixos-install nixos-generate-config nixos-enter lsblk git; do
+  if [ ! -x "$system_bin/$tool" ]; then
+    printf 'Missing live-system tool: %s\n' "$tool" >&2
+    exit 1
+  fi
+done
+export NIXOS_INSTALLER_NIX_SHELL=1
+exec "$payload/nixos-installer" "$@"

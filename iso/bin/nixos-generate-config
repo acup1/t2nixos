@@ -1,0 +1,50 @@
+#!/bin/sh
+set -eu
+
+native=/run/current-system/sw/bin/nixos-generate-config
+if [ "$#" -ne 3 ] || [ "$1" != --root ] || [ "$2" != /mnt ] || [ "$3" != --show-hardware-config ]; then
+  exec "$native" "$@"
+fi
+
+hardware_config=$("$native" "$@")
+if [ -z "$hardware_config" ] || ! mountpoint -q /mnt; then
+  printf 'Mount the target system at /mnt before generating its T2 configuration.\n' >&2
+  exit 1
+fi
+
+config_dir=/mnt/etc/nixos
+source_module=/iso/t2-installer/apple-t2.nix
+target_module="$config_dir/apple-t2.nix"
+if [ -e "$target_module" ] || [ -L "$target_module" ]; then
+  if [ -L "$target_module" ] || ! cmp -s "$source_module" "$target_module"; then
+    printf 'Refusing to overwrite %s\n' "$target_module" >&2
+    exit 1
+  fi
+else
+  (umask 022; set -C; cat "$source_module" > "$target_module")
+fi
+
+firmware_parent="$config_dir/firmware"
+firmware_target="$firmware_parent/brcm"
+if [ ! -e "$firmware_target" ] && [ ! -L "$firmware_target" ]; then
+  if [ -L "$firmware_parent" ]; then
+    printf 'Refusing to write firmware through %s\n' "$firmware_parent" >&2
+    exit 1
+  fi
+  stage=$(mktemp -d "$config_dir/.t2-firmware.XXXXXX")
+  trap 'rm -rf -- "$stage"' EXIT
+  for firmware_source in /iso/t2-installer/firmware/brcm /lib/firmware/brcm; do
+    for firmware in "$firmware_source"/*; do
+      [ -f "$firmware" ] || continue
+      install -m 0644 -- "$firmware" "$stage/"
+    done
+  done
+  if [ -n "$(find "$stage" -type f -print -quit)" ]; then
+    install -d -m 0755 "$firmware_parent"
+    chmod 0755 "$stage"
+    mv -T -- "$stage" "$firmware_target"
+    trap - EXIT
+  fi
+fi
+
+printf '{ ... }:\n{\n  imports = [\n    ./apple-t2.nix\n    (\n%s\n    )\n  ];\n}\n' "$hardware_config"
