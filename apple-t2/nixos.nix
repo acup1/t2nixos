@@ -68,6 +68,11 @@ in {
     hardware.apple.touchBar.enable = lib.mkDefault true;
     services.libinput.enable = lib.mkDefault true;
 
+    # Resume can recreate the DRM device without recreating the input device.
+    systemd.services.tiny-dfr = lib.mkIf config.hardware.apple.touchBar.enable {
+      wantedBy = ["dev-tiny_dfr_display.device"];
+    };
+
     services.pipewire = {
       enable = lib.mkDefault true;
       alsa.enable = lib.mkDefault true;
