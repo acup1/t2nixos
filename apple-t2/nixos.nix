@@ -77,6 +77,20 @@ in {
       enable = lib.mkDefault true;
       alsa.enable = lib.mkDefault true;
       pulse.enable = lib.mkDefault (!config.services.pulseaudio.enable);
+
+      # t2bce_audio maps the capture buffer through the wrong DMA device.
+      wireplumber.extraConfig."91-apple-t2-microphone"."monitor.alsa.rules" = [
+        {
+          matches = [
+            {
+              "media.class" = "Audio/Source";
+              "alsa.card_name" = "Apple T2 Audio";
+              "alsa.name" = "Digital Mic";
+            }
+          ];
+          actions.update-props."api.alsa.disable-mmap" = true;
+        }
+      ];
     };
     security.rtkit.enable = lib.mkDefault config.services.pipewire.enable;
 
