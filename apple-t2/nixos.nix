@@ -73,6 +73,11 @@ in {
       wantedBy = ["dev-tiny_dfr_display.device"];
     };
 
+    # A fast display reset during S3 can stop tiny-dfr without a new start job.
+    powerManagement.resumeCommands = lib.mkIf config.hardware.apple.touchBar.enable ''
+      ${config.systemd.package}/bin/systemctl --no-block start tiny-dfr.service
+    '';
+
     services.pipewire = {
       enable = lib.mkDefault true;
       alsa.enable = lib.mkDefault true;
