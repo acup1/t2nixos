@@ -10,8 +10,8 @@ either sha256sum or shasum. Downloads use curl.
 
 To reuse files already downloaded, set these environment variables:
   BASE_ISO          t2linux v6.18.35 minimal ISO
-  INSTALLER_BINARY  nixos-installer v0.5.7 x86_64-linux binary
-  INSTALLER_SOURCE  nixos-installer source archive for commit cd91c13
+  INSTALLER_BINARY  nixos-installer v0.5.8 x86_64-linux binary
+  INSTALLER_SOURCE  nixos-installer source archive for commit 9322e5b
 
 Every input is checked against its pinned SHA-256. XORRISO may point to
 the executable if it is outside PATH. The default output is
@@ -91,18 +91,18 @@ base_iso=$(input_file "${BASE_ISO:-}" nixos-t2-iso-minimal.iso \
     https://github.com/t2linux/nixos-t2-iso/releases/download/v6.18.35/nixos-t2-iso-minimal.iso \
     29ec02ed3a1e35efd72089b9df339c00cf9a93e8474646e700d60d2a49683194)
 installer_binary=$(input_file "${INSTALLER_BINARY:-}" nixos-installer-x86_64-linux \
-    https://github.com/acup1/nixos-installer/releases/download/v0.5.7/nixos-installer-x86_64-linux \
-    91a6431dc31eeb85371a67d833768c08cb95a4628971db6d59c1c6e55be5637e)
-installer_commit=cd91c1314ba169c337dd0b2a5f609fcbae6ce02c
-installer_source=$(input_file "${INSTALLER_SOURCE:-}" nixos-installer-v0.5.7-source.tar.gz \
+    https://github.com/acup1/nixos-installer/releases/download/v0.5.8/nixos-installer-x86_64-linux \
+    af4e272a19314ccb0702b228be9411136103f7d48eb0f19a2a0f3fc599bc3a34)
+installer_commit=9322e5b38e84f17274831128ba353dc8508626af
+installer_source=$(input_file "${INSTALLER_SOURCE:-}" nixos-installer-v0.5.8-source.tar.gz \
     "https://codeload.github.com/acup1/nixos-installer/tar.gz/$installer_commit" \
-    c57198a5bbb44c53e7bd09a517ecfd7344e080c6f3ca7251813cd6674d9be4a5)
+    128e3fc5dbc8c9cd0cdfef8cacde8cfd4d193978fd991920c7ea4fd839a87565)
 payload_dir="$work_dir/t2-installer"
 mkdir -p "$payload_dir/bin"
 install -m 0755 "$installer_binary" "$payload_dir/nixos-installer"
 install -m 0755 "$repo_dir/iso/bin/nixos-generate-config" "$payload_dir/bin/nixos-generate-config"
 install -m 0644 "$repo_dir/apple-t2/nixos.nix" "$payload_dir/apple-t2.nix"
-install -m 0644 "$installer_source" "$payload_dir/nixos-installer-v0.5.7-source.tar.gz"
+install -m 0644 "$installer_source" "$payload_dir/nixos-installer-v0.5.8-source.tar.gz"
 tar -xOzf "$installer_source" "nixos-installer-$installer_commit/LICENSE" > "$payload_dir/COPYING"
 
 staged_iso="$work_dir/output.iso"
