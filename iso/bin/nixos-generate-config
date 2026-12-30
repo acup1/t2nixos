@@ -47,4 +47,17 @@ if [ ! -e "$firmware_target" ] && [ ! -L "$firmware_target" ]; then
   fi
 fi
 
-printf '{ ... }:\n{\n  imports = [\n    ./apple-t2.nix\n    (\n%s\n    )\n  ];\n}\n' "$hardware_config"
+cat <<'NIX'
+{ ... }:
+let
+  # Keep the catalog's withConfig overrides, but load the driver only once.
+  selector = if builtins.pathExists ./config.nix then import ./config.nix else null;
+  modules = if builtins.isFunction selector then (selector {}).modules or [] else [];
+  t2 = builtins.filter (bundle: baseNameOf (bundle._componentPath or "") == "apple-t2") modules;
+in {
+  disabledModules = map (bundle: "${bundle._componentPath}/nixos.nix") t2;
+  imports = [
+    ./apple-t2.nix
+    (
+NIX
+printf '%s\n    )\n  ];\n}\n' "$hardware_config"
