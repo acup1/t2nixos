@@ -17,6 +17,16 @@ Linux 6.18.55 с набором патчей T2 для этой версии. Д
 трекпада, а профили ALSA для T2 используются через PipeWire. Touch Bar на
 моделях с ним обслуживает tiny-dfr. [Модуль nixos-hardware](https://github.com/NixOS/nixos-hardware/blob/97a30ee0974b815496bec7b136af6b945bd65aef/apple/t2/default.nix)
 
+## Клавиатура
+
+По умолчанию `Fn` и левый `Ctrl` меняются местами. Левый и правый `Option` работают как `Super`, а обе клавиши `Command` работают как `Alt`. Настройка действует на все клавиатуры, которые обслуживает драйвер `hid_apple`, включая внешние клавиатуры Apple.
+
+Чтобы вернуть обычную раскладку, в модуле **Apple T2** выключите **Поменять местами Fn и Ctrl, Option и Command** и нажмите **Rebuild**. В конфигурации NixOS можно задать то же значение напрямую.
+
+```nix
+hardware.apple-t2.swapModifierKeys = false;
+```
+
 ## Wi-Fi и Bluetooth
 
 При сборке модуль использует закреплённую в `nixos-kait2en` прошивку Broadcom для

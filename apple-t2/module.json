@@ -9,6 +9,14 @@
   "options": [
     {
       "layer": "nixos",
+      "path": ["hardware", "apple-t2", "swapModifierKeys"],
+      "title": "Поменять местами Fn и Ctrl, Option и Command",
+      "description": "Меняет Fn с левым Ctrl, а Option с Command с обеих сторон на клавиатурах с драйвером hid_apple.",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "layer": "nixos",
       "path": ["hardware", "apple", "touchBar", "enable"],
       "title": "Touch Bar",
       "description": "Включает tiny-dfr на моделях с Touch Bar.",

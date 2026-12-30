@@ -47,6 +47,12 @@
 in {
   imports = ["${nixosHardware}/apple/t2"];
 
+  options.hardware.apple-t2.swapModifierKeys = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Swap Fn with left Control and both Option keys with Command on keyboards handled by hid_apple.";
+  };
+
   options.hardware.apple-t2.localFirmware = lib.mkOption {
     type = lib.types.nullOr lib.types.path;
     default =
@@ -67,6 +73,21 @@ in {
 
     hardware.apple.touchBar.enable = lib.mkDefault true;
     services.libinput.enable = lib.mkDefault true;
+
+    # Apply the layout as soon as the keyboard appears in the initrd.
+    boot.kernelParams = lib.optionals cfg.swapModifierKeys [
+      "hid_apple.swap_fn_leftctrl=1"
+      "hid_apple.swap_opt_cmd=1"
+    ];
+
+    # The driver may already be loaded during a live switch.
+    system.activationScripts.appleT2Keyboard.text = ''
+      for param in /sys/module/hid_apple/parameters/{swap_fn_leftctrl,swap_opt_cmd}; do
+        if [ -w "$param" ]; then
+          echo ${if cfg.swapModifierKeys then "1" else "0"} > "$param"
+        fi
+      done
+    '';
 
     # Resume can recreate the DRM device without recreating the input device.
     systemd.services.tiny-dfr = lib.mkIf config.hardware.apple.touchBar.enable {
